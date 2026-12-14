@@ -14,6 +14,82 @@ CRAVE is a full-stack canteen pre-ordering and kitchen operations platform built
 
 ---
 
+## Application Architecture
+
+CRAVE follows a decoupled **Client–Server–Database** architecture with two role-separated frontend portals (`Student` and `Admin/Chef`) communicating with a layered Express REST API:
+
+```text
++-----------------------------------------------------------------------+
+|                    FRONTEND  (React 19 + Vite :5173)                  |
+|                                                                       |
+|  +-------------------------------+  +------------------------------+  |
+|  | Student Portal (/student/*)   |  | Admin & Chef Portal (/admin) |  |
+|  | - Menu & FoodCard (+ Cart)    |  | - Operations Dashboard       |  |
+|  | - CartDrawer & Checkout       |  | - Menu Management            |  |
+|  | - Roll-# Active Order Tracker |  | - Chef Kitchen Queue         |  |
+|  | - Live OrderTracking (5s poll)|  |   (accepted -> preparing     |  |
+|  | - Soft-Delete (pre-preparing) |  |    -> ready)                 |  |
+|  | - Digital Pickup Pass         |  +--------------+---------------+  |
+|  | - Floating & Page CRAVE AI    |                 |                  |
+|  +---------------+---------------+                 |                  |
+|                  |                                 |                  |
+|                  +----------------+----------------+                  |
+|                                   v                                   |
+|          +--------------------------------------------------+         |
+|          | Contexts & API Client (src/context, src/api)     |         |
+|          | AuthContext | CartContext | ToastContext         |         |
+|          | apiClient.js (fetch + Bearer JWT + err.status)   |         |
+|          +------------------------+-------------------------+         |
++-----------------------------------|-----------------------------------+
+                                    |
+                          HTTP / JSON (REST API)
+                                    |
+                                    v
++-----------------------------------------------------------------------+
+|                    BACKEND  (Express 5 + Node :5000)                  |
+|                                                                       |
+|  +-----------------------------------------------------------------+  |
+|  | Middleware: CORS | express.json | JWT Auth / Role Guard         |  |
+|  +--------------------------------+--------------------------------+  |
+|                                   v                                   |
+|  +-----------------------------------------------------------------+  |
+|  | Routes (/api/*): auth | menu | orders | payments | chatbot      |  |
+|  +--------------------------------+--------------------------------+  |
+|                                   v                                   |
+|  +-----------------------------------------------------------------+  |
+|  | Controllers: validation, roll-# ownership, status transitions   |  |
+|  +----------------+-------------------------------+----------------+  |
+|                   |                               |                   |
+|                   v                               v                   |
+|  +--------------------------------+  +-----------------------------+  |
+|  | Services                       |  | Mongoose Models             |  |
+|  | - orderNumber.service.js       |  | - User, MenuItem            |  |
+|  | - chatbot.service.js           |  | - Order, Payment            |  |
+|  +--------------------------------+  +--------------+--------------+  |
++-----------------------------------------------------|-----------------+
+                                                      |
+                                                Mongoose ODM
+                                                      |
+                                                      v
+                                            +-------------------+
+                                            |      MongoDB      |
+                                            +-------------------+
+```
+
+### Architectural Layers
+1. **Presentation & State (`frontend/src/`):**
+   - **Portals:** `StudentLayout` (public guest-friendly ordering + bottom-right `FloatingAIAssistant`) and `AdminLayout` (guarded by `ProtectedRoute role="admin"`).
+   - **State:** `CartContext` (tray state), `AuthContext` (JWT session in `localStorage`), and `ToastContext` (global notifications).
+   - **API Boundary (`src/api/`):** `apiClient.js` centralizes `VITE_API_URL`, attaches `Authorization: Bearer <token>`, and normalizes HTTP errors with `err.status`.
+2. **API & Middleware (`server/src/routes/`, `middleware/`):**
+   - **Auth Boundary:** `authenticateToken` + `requireRole('admin')` protect staff/chef mutations; `optionalAuthToken` and Roll Number ownership checks enable frictionless guest ordering, tracking, and pre-`preparing` cancellation.
+   - **Error Handling:** Centralized `notFound` and `errorHandler` middleware.
+3. **Business Logic & Persistence (`controllers/`, `services/`, `models/`):**
+   - **Services:** `orderNumber.service.js` generates unique order numbers; `chatbot.service.js` handles deterministic intent & entity extraction.
+   - **Models:** Indexed Mongoose schemas (`Order` indexed on `student`, `status`, `createdAt`, and `{ 'customer.rollNumber': 1, status: 1 }`).
+
+---
+
 ## Project Structure
 
 ```text
