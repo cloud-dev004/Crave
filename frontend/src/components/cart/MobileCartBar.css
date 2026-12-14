@@ -1,0 +1,63 @@
+/* CRAVE — Mobile Cart Bar */
+
+.mobile-cart-bar {
+  position: fixed;
+  bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 8px);
+  left: var(--space-4);
+  right: var(--space-4);
+  z-index: 55;
+  animation: slideInUp 250ms ease;
+}
+
+@keyframes slideInUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+.mobile-cart-bar-btn {
+  width: 100%;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius-lg);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  box-shadow: var(--shadow-accent);
+  transition: all var(--transition-fast);
+}
+.mobile-cart-bar-btn:hover {
+  background: var(--accent-hover);
+}
+.mobile-cart-bar-btn:active {
+  transform: scale(0.98);
+}
+
+.mobile-cart-bar-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: white;
+}
+
+.mobile-cart-bar-count {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.mobile-cart-bar-dot {
+  opacity: 0.6;
+}
+.mobile-cart-bar-price {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.mobile-cart-bar-action {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: white;
+  font-size: 0.875rem;
+  font-weight: 600;
+}

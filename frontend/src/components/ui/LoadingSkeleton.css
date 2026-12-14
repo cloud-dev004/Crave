@@ -1,0 +1,60 @@
+/* CRAVE — Skeleton Loader Styles */
+
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+@media (max-width: 480px) {
+  .skeleton-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3);
+  }
+}
+
+.skeleton-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.skeleton-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 0;
+}
+
+.skeleton-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeleton-name {
+  height: 16px;
+  width: 80%;
+}
+
+.skeleton-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.skeleton-price {
+  height: 16px;
+  width: 40px;
+}
+
+.skeleton-time {
+  height: 16px;
+  width: 50px;
+}
+
+.skeleton-btn {
+  height: 34px;
+  border-radius: var(--radius-sm);
+}
